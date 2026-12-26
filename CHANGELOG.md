@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- A list item or heading whose marker is cut across chunks, such as `123` then `. Next`, starts a new segment in a stream too. Until now the result depended on where the chunks were cut.
+- `split()` accepts a plain string, as its types say. It threw a `TypeError`.
+- `maxLength` no longer cuts an emoji in half when there's no space to split at.
+
 ## [0.1.0] - 2026-10-20
 
 ### Added

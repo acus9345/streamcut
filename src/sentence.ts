@@ -35,6 +35,8 @@ const CLOSERS = "\"')]}”’»」』）】*_`";
 const OPENERS = "([{\"'“‘«「『（【*_`";
 /** Lines that start a new Markdown block (list item, heading, quote, table row). */
 const BLOCK_START = /^ {0,3}(?:[-*+] |\d{1,9}[.)] |#{1,6}(?: |$)|>|\|)/;
+/** The start of a line that could still become a list item or heading, such as "12" before "12. Next". */
+const MAYBE_BLOCK_START = /^(?:[-*+]|\d{1,9}[.)]?|#{1,6})$/;
 
 function isSpace(c: string | undefined): boolean {
   return c !== undefined && (c === " " || c === "\n" || c === "\t" || c === "\r" || /\s/.test(c));
@@ -180,6 +182,8 @@ export class SentenceSegmenter {
             break;
           }
         }
+        // Without a space to split at, don't cut a surrogate pair (an emoji) in half.
+        if (cut === i && cut - this.#start > 1 && /[\uDC00-\uDFFF]/.test(buf[cut]!) && /[\uD800-\uDBFF]/.test(buf[cut - 1]!)) cut--;
         this.#emit(buf.slice(this.#start, cut));
         this.#start = cut;
       }
@@ -248,14 +252,15 @@ export class SentenceSegmenter {
         }
         const next = buf.slice(k, k + 12);
         const current = buf.slice(this.#start, i).trimStart();
-        if (buf[k] === "\n" || BLOCK_START.test(current) || BLOCK_START.test(next)) {
+        const newBlock = buf[k] === "\n" || BLOCK_START.test(current);
+        // Too little of the next line to tell whether it starts a list item.
+        if (!newBlock && !final && MAYBE_BLOCK_START.test(next)) break;
+        if (newBlock || BLOCK_START.test(next)) {
           this.#emit(buf.slice(this.#start, i));
           this.#start = i;
           i = k;
           continue scan;
         }
-        // Too little of the next line to tell whether it starts a list item.
-        if (!final && next.length < 4 && !next.includes("\n")) break;
       }
 
       i++;

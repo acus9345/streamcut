@@ -113,6 +113,20 @@ describe("sentence mode", () => {
     assert.equal(out.join(" "), "one two three four five six seven eight nine ten");
   });
 
+  it("never cuts an emoji in half with maxLength", () => {
+    const text = `你${"😀".repeat(10)}`;
+    const parts = splitText(text, { maxLength: 6 });
+    assert.ok(parts.length > 1);
+    assert.ok(parts.every((part) => !/\p{Surrogate}/u.test(part)), JSON.stringify(parts));
+    check(text, parts, { maxLength: 6 });
+  });
+
+  it("recognizes list numbers and headings cut across chunks", () => {
+    check("Steps\n1234. Install it\n12345678) Run it", ["Steps", "1234. Install it", "12345678) Run it"]);
+    check("Intro\n###### Title\nBody", ["Intro", "###### Title", "Body"]);
+    check("Not a heading\n####### seven", ["Not a heading\n####### seven"]);
+  });
+
   it("handles CRLF line endings", () => {
     check("First line\r\n\r\nSecond. Third.", ["First line", "Second.", "Third."]);
   });
@@ -193,6 +207,12 @@ describe("split()", () => {
     const out2: string[] = [];
     for await (const s of split(parts)) out2.push(s);
     assert.deepEqual(out2, ["Café.", "Ok."]);
+  });
+
+  it("works on a plain string", async () => {
+    const out: string[] = [];
+    for await (const s of split("Hi there. Bye.")) out.push(s);
+    assert.deepEqual(out, ["Hi there.", "Bye."]);
   });
 
   it("works on ReadableStreams and through SplitStream", async () => {
