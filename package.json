@@ -1,6 +1,6 @@
 {
   "name": "streamcut",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Split streaming LLM output into sentences or Markdown blocks as soon as each one is complete. For text-to-speech, live translation and chunked rendering. Handles abbreviations, decimals, code fences, lists and CJK. Zero dependencies.",
   "keywords": [
     "llm",

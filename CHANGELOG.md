@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.1.1] - 2026-12-27
 
 ### Fixed
 
@@ -20,4 +20,5 @@ All notable changes to this project are documented here. This project follows [S
 - Code fences are kept whole in both modes; `isCodeBlock()` helper.
 - Accepts strings or UTF-8 bytes from async iterables, iterables and `ReadableStream`s.
 
+[0.1.1]: https://github.com/acus9345/streamcut/releases/tag/v0.1.1
 [0.1.0]: https://github.com/acus9345/streamcut/releases/tag/v0.1.0
